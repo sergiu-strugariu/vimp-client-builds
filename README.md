@@ -2,7 +2,7 @@
 
 An experimental extension to the [VI:MP](https://github.com/VI-MP/VI-MP) client that lets server scripts pay cash into the player's in-game pocket, so that a server's own economy can be used in the game's native shops, vending machines and vendors.
 
-> **Status: experimental.** The client builds successfully. In-game testing is in progress, and native purchases have not yet been confirmed. This is not an official VI:MP release.
+> **Status: experimental.** The client builds successfully, and purchases from the game's ice cream vendor have been confirmed in game on one PC. Wider testing is in progress. This is not an official VI:MP release.
 
 ## Contents
 
@@ -21,7 +21,7 @@ An experimental extension to the [VI:MP](https://github.com/VI-MP/VI-MP) client 
 
 The game's vendors take payment from the player's in-game pocket: an inventory item named `currency_cash`. A multiplayer server normally keeps its own economy in a database, and the two balances are not connected.
 
-VI:MP scripts can read the pocket and remove cash from it, but have no function that adds cash. A player can therefore hold thousands on the server while the game considers them almost broke. The working hypothesis of this project is that this is why native purchase options are missing or unusable.
+VI:MP scripts can read the pocket and remove cash from it, but have no function that adds cash. A player can therefore hold thousands on the server while the game considers them almost broke. In testing, cash alone was not sufficient: the vendors' purchase options also required the game to start from VI:MP's base save (see [Installation](#installation)).
 
 ## What this project adds
 
@@ -104,7 +104,8 @@ Requirements: VI:MP client **0.3.7** and game build **1.0.2.1**.
    vimp.exe config asi "C:\path\to\vimp.asi"
    ```
 
-5. Start VI:MP as usual.
+5. In the VI:MP launcher, set **Settings > Start from** to **Base save (experimental)**. With the default new game, vendors offered only a greeting in our tests. The base save is past the prologue, so messages, calls and objectives from the story may appear.
+6. Start VI:MP as usual.
 
 To return to the official client:
 
@@ -121,15 +122,17 @@ The original client file is not replaced. Do not update VI:MP while using this b
 | Change applies to VI:MP 0.3.7 | Passed |
 | Client compiles on GitHub Actions | Passed |
 | Automated test of the pocket limit and payment timing rules | Passed |
-| Cash appears in the in-game pocket | Pending |
-| Purchases from vending machines | Pending |
-| Purchases from vendors and bartenders | Pending |
+| Cash appears in the in-game pocket | Passed |
+| Purchases from the ice cream vendor, charged by the server | Passed, with the base save |
+| Purchases from bartenders | Pending |
+| Purchases from vending machines with this build | Pending |
 | Fuel pumps | Pending |
 
 ## Known limitations
 
 - **The pocket can only be topped up.** These functions do not lower it when the server balance decreases for another reason.
 - **The pocket holds 20,000 at most**, whatever the server balance is.
+- **The base save has cash of its own** (407 in our test). Cash that did not come from the server can be spent in the game.
 - **Cash may be written to the local game save.** This has not been verified, so a backup is recommended.
 - **Every player needs a client with these functions.** Players on the standard client are unaffected and do not get wallet support.
 - **The server log reports the client as unofficial.** VI:MP servers compare client files with the official release. Versions 0.3.6 and 0.3.7 only log the difference and do not disconnect the player.
