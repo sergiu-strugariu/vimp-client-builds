@@ -1,0 +1,144 @@
+# Builds vimp.asi (the VI:MP 0.3.7 client) with GetPlayerWalletCash and AddPlayerWalletCash added.
+# The change is the patch below (gzip, base64); the step "Show the change" prints it in full.
+name: Build vimp.asi
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  VICEHOOK_REPO: https://github.com/ACDevkit/vicehook
+  VICEHOOK_COMMIT: ca2620d665cec897908921f0de695bd77e7951a2
+jobs:
+  client:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Keep line endings as they are
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: VI-MP/VI-MP
+          ref: v0.3.7
+          submodules: true
+
+      - name: Show the change and apply it
+        env:
+          WALLET_PATCH: >-
+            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
+        run: |
+          $zip = [IO.MemoryStream]::new([Convert]::FromBase64String(($env:WALLET_PATCH -replace '\s', '')))
+          $gz = [IO.Compression.GZipStream]::new($zip, [IO.Compression.CompressionMode]::Decompress)
+          $out = [IO.File]::Create("$env:RUNNER_TEMP/wallet.patch")
+          $gz.CopyTo($out); $out.Close()
+          Get-Content "$env:RUNNER_TEMP/wallet.patch"
+          git apply --whitespace=nowarn "$env:RUNNER_TEMP/wallet.patch"
+          if ($LASTEXITCODE) { throw 'the patch does not apply' }
+
+      - name: Fetch libopus
+        run: ./tools/fetch-opus.ps1
+
+      - name: Fetch V8
+        run: ./tools/fetch-v8.ps1
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build ViceHook
+        run: |
+          $vh = Join-Path $env:RUNNER_TEMP 'vicehook'
+          "VICEHOOK_DIR=$vh" >> $env:GITHUB_ENV
+          git -c init.defaultBranch=main init -q $vh
+          git -C $vh fetch -q --depth 1 $env:VICEHOOK_REPO $env:VICEHOOK_COMMIT
+          if ($LASTEXITCODE) { throw 'ViceHook fetch failed' }
+          git -C $vh checkout -q FETCH_HEAD
+          Get-ChildItem third_party/vicehook-patches/*.patch | Sort-Object Name | ForEach-Object {
+            git -C $vh apply --whitespace=nowarn $_.FullName
+            if ($LASTEXITCODE) { throw "patch $($_.Name) does not apply" }
+          }
+          cmake -S $vh -B "$vh/build" -A x64
+          if ($LASTEXITCODE) { throw 'ViceHook configure failed' }
+          cmake --build "$vh/build" --config Release --parallel --target ViceHook
+          if ($LASTEXITCODE) { throw 'ViceHook build failed' }
+
+      - name: Build vimp.asi
+        env:
+          CL: /MP
+        run: |
+          cmake -S client -B build/client -A x64 "-DVICEHOOK_DIR=$env:VICEHOOK_DIR" -DVIMP_JS=ON -DVIMP_CSHARP=ON
+          if ($LASTEXITCODE) { throw 'configure failed' }
+          cmake --build build/client --config Release --parallel --target vimp
+          if ($LASTEXITCODE) { throw 'build failed' }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vimp-wallet
+          path: build/client/Release/vimp.asi
+          if-no-files-found: error
